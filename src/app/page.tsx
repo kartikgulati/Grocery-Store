@@ -1,65 +1,167 @@
-import Image from "next/image";
+import { Metadata } from "next";
+import Link from "next/link";
+import { ArrowRight, MapPin, Phone, Clock, Mail } from "lucide-react";
+import { prisma } from "@/lib/prisma";
+import { HeroSection } from "@/components/home/HeroSection";
+import { NewArrivals } from "@/components/home/NewArrivals";
+import { FacebookFeed } from "@/components/home/FacebookFeed";
+import { GoogleReviews } from "@/components/home/GoogleReviews";
+import { FeaturedCategories } from "@/components/home/FeaturedCategories";
+import { FAQ } from "@/components/home/FAQ";
 
-export default function Home() {
+export const metadata: Metadata = {
+  title: "Home",
+};
+
+async function getNewArrivals() {
+  try {
+    const items = await prisma.bakeryItem.findMany({
+      where: { isNew: true, isAvailable: true },
+      take: 6,
+      orderBy: { createdAt: "desc" },
+    });
+    // Transform items to match BakeryItem interface
+    return items.map((item) => ({
+      ...item,
+      images: Array.isArray(item.images) ? (item.images as string[]) : null,
+      tags: Array.isArray(item.tags) ? (item.tags as string[]) : null,
+    }));
+  } catch (error) {
+    console.error("Error fetching new arrivals:", error);
+    return [];
+  }
+}
+
+export default async function Home() {
+  const newArrivals = await getNewArrivals();
+
   return (
-    <div className="flex min-h-screen items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <main className="flex min-h-screen w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
-        <Image
-          className="dark:invert"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
-        />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-            To get started, edit the page.tsx file.
-          </h1>
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Looking for a starting point or more instructions? Head over to{" "}
+    <div>
+      {/* Hero Section */}
+      <HeroSection />
+
+      {/* Quick Info Bar */}
+      <section className="bg-amber-50 border-b border-amber-200">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+            <div className="flex items-start gap-3">
+              <Clock className="text-[#004c89] flex-shrink-0 mt-1" size={20} />
+              <div className="text-sm">
+                <p className="font-semibold text-gray-900">Mon - Sat</p>
+                <p className="text-gray-600">9:00 AM - 8:00 PM</p>
+              </div>
+            </div>
+            <div className="flex items-start gap-3">
+              <Mail className="text-[#004c89] flex-shrink-0 mt-1" size={20} />
+              <div className="text-sm">
+                <p className="font-semibold text-gray-900">Email Us</p>
+                <p className="text-gray-600">Eurofoods@gmail.com</p>
+              </div>
+            </div>
+            <div className="flex items-start gap-3">
+              <MapPin className="text-[#004c89] flex-shrink-0 mt-1" size={20} />
+              <div className="text-sm">
+                <p className="font-semibold text-gray-900">Location</p>
+                <p className="text-gray-600">123 European Lane</p>
+              </div>
+            </div>
+            <div className="flex items-start gap-3">
+              <Phone className="text-[#004c89] flex-shrink-0 mt-1" size={20} />
+              <div className="text-sm">
+                <p className="font-semibold text-gray-900">Call Us</p>
+                <p className="text-gray-600">(123) 456-7890</p>
+              </div>
+            </div>
+          </div>
+          <div className="mt-4 text-center">
             <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
+              href="https://maps.google.com/?q=Glogowski+Euro+Food"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center gap-2 text-[#004c89] hover:text-[#003a66] font-medium transition"
             >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
+              <MapPin size={18} />
+              Get Directions
+            </a>
+          </div>
+        </div>
+      </section>
+
+      {/* New Arrivals / New Releases */}
+      <section className="py-16 bg-white">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="text-center mb-12">
+            <h2 className="text-3xl sm:text-4xl font-bold text-gray-900 mb-2">
+              New Arrivals
+            </h2>
+            <p className="text-gray-600">
+              Fresh products added weekly. Explore our latest selections.
+            </p>
+          </div>
+
+          {newArrivals.length > 0 ? (
+            <NewArrivals items={newArrivals} />
+          ) : (
+            <div className="text-center py-12 bg-gray-50 rounded-lg">
+              <p className="text-gray-600">No new arrivals yet. Check back soon!</p>
+            </div>
+          )}
+
+          <div className="text-center mt-8">
+            <Link
+              href="/bakery"
+              className="inline-flex items-center gap-2 px-6 py-3 bg-amber-700 text-white rounded-lg hover:bg-amber-800 transition font-medium"
             >
-              Learning
-            </a>{" "}
-            center.
+              View All Products
+              <ArrowRight size={18} />
+            </Link>
+          </div>
+        </div>
+      </section>
+
+      {/* Facebook Feed */}
+      <section className="py-16 bg-gray-200">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="text-center mb-12">
+            <h2 className="text-3xl sm:text-4xl font-bold text-gray-900 mb-2">
+              Latest Updates
+            </h2>
+            <p className="text-gray-600">
+              Follow us on Facebook for news, special offers, and promotions.
+            </p>
+          </div>
+          <FacebookFeed />
+        </div>
+      </section>
+
+      {/* Google Reviews */}
+      <GoogleReviews />
+
+      {/* Featured Categories */}
+      <FeaturedCategories />
+
+      {/* CTA Section */}
+      <section className="py-16 bg-[#004c89] text-white">
+        <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
+          <h2 className="text-3xl sm:text-4xl font-bold mb-4">
+            Need pricing for a custom order?
+          </h2>
+          <p className="text-lg text-amber-50 mb-8">
+            Request a quote in seconds. Fill out our simple form and we'll get back
+            to you with pricing and availability.
           </p>
-        </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
-          <a
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
+          <Link
+            href="/quote"
+            className="inline-flex items-center gap-2 px-8 py-3 bg-[#fae800] text-black border-2 border-white rounded-lg hover:bg-amber-50 transition font-semibold"
           >
-            <Image
-              className="dark:invert"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={16}
-            />
-            Deploy Now
-          </a>
-          <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
+            Request a Quote
+            <ArrowRight size={20} />
+          </Link>
         </div>
-      </main>
+      </section>
+
+      {/* FAQ */}
+      <FAQ />
     </div>
   );
 }

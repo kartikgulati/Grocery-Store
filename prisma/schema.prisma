@@ -1,0 +1,78 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id        String     @id @default(cuid())
+  email     String     @unique
+  name      String?
+  password  String
+  role      String     @default("admin")
+  createdAt DateTime   @default(now())
+  updatedAt DateTime   @updatedAt
+}
+
+model BakeryItem {
+  id              String     @id @default(cuid())
+  slug            String     @unique
+  name            String
+  description     String
+  longDescription String?
+  price           Float?
+  images          String[]   @default([])
+  tags            String[]   @default([])
+  isNew           Boolean    @default(false)
+  isAvailable     Boolean    @default(true)
+  ingredients     String?
+  allergens       String?
+  createdAt       DateTime   @default(now())
+  updatedAt       DateTime   @updatedAt
+  quoteRequests   QuoteRequestItem[]
+}
+
+model QuoteRequest {
+  id                String     @id @default(cuid())
+  name              String
+  email             String
+  phone             String
+  preferredContact  String     @default("email") // email, call, text
+  items             QuoteRequestItem[]
+  specialInstructions String?
+  preferredPickupDate DateTime?
+  preferredPickupTime String?
+  status            String     @default("pending") // pending, contacted, quoted, completed
+  referenceNumber   String     @unique
+  createdAt         DateTime   @default(now())
+  updatedAt         DateTime   @updatedAt
+}
+
+model QuoteRequestItem {
+  id              String     @id @default(cuid())
+  quoteRequest    QuoteRequest @relation(fields: [quoteRequestId], references: [id], onDelete: Cascade)
+  quoteRequestId  String
+  bakeryItem      BakeryItem? @relation(fields: [bakeryItemId], references: [id])
+  bakeryItemId    String?
+  itemName        String     // fallback if item doesn't exist in DB
+  quantity        Int
+  createdAt       DateTime   @default(now())
+}
+
+model ContactMessage {
+  id        String     @id @default(cuid())
+  name      String
+  email     String
+  phone     String?
+  message   String
+  subject   String?
+  read      Boolean    @default(false)
+  createdAt DateTime   @default(now())
+  updatedAt DateTime   @updatedAt
+}

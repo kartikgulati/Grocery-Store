@@ -1,0 +1,35 @@
+(node:26628) ExperimentalWarning: CommonJS module /Users/kartikgulati/.nvm/versions/node/v23.3.0/lib/node_modules/npm/node_modules/debug/src/node.js is loading ES Module /Users/kartikgulati/.nvm/versions/node/v23.3.0/lib/node_modules/npm/node_modules/supports-color/index.js using require().
+Support for loading ES Module in require() is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+> eurofoods@0.1.0 dev
+> next dev
+
+⚠ `images.domains` is deprecated in favor of `images.remotePatterns`. Please update next.config.js to protect your application from malicious users.
+▲ Next.js 16.1.6 (Turbopack)
+- Local:         http://localhost:3000
+- Network:       http://10.0.0.170:3000
+- Environments: .env.local
+
+✓ Starting...
+⚠ The "middleware" file convention is deprecated. Please use "proxy" instead. Learn more: https://nextjs.org/docs/messages/middleware-to-proxy
+✓ Ready in 615ms
+⨯ Error [TypeError]: Cannot read properties of undefined (reading 'custom')
+    at ignore-listed frames
+ GET /admin/login 404 in 200ms (compile: -45074µs, proxy.ts: 195ms, render: 50ms)
+⨯ Error [TypeError]: Cannot read properties of undefined (reading 'custom')
+    at ignore-listed frames
+prisma:query SELECT `main`.`BakeryItem`.`id`, `main`.`BakeryItem`.`slug`, `main`.`BakeryItem`.`name`, `main`.`BakeryItem`.`description`, `main`.`BakeryItem`.`longDescription`, `main`.`BakeryItem`.`price`, `main`.`BakeryItem`.`images`, `main`.`BakeryItem`.`tags`, `main`.`BakeryItem`.`isNew`, `main`.`BakeryItem`.`isAvailable`, `main`.`BakeryItem`.`ingredients`, `main`.`BakeryItem`.`allergens`, `main`.`BakeryItem`.`createdAt`, `main`.`BakeryItem`.`updatedAt` FROM `main`.`BakeryItem` WHERE (`main`.`BakeryItem`.`isNew` = ? AND `main`.`BakeryItem`.`isAvailable` = ?) ORDER BY `main`.`BakeryItem`.`createdAt` DESC LIMIT ? OFFSET ?
+ GET / 200 in 170ms (compile: 45ms, render: 125ms)
+⨯ Error [TypeError]: Cannot read properties of undefined (reading 'custom')
+    at ignore-listed frames
+⨯ Error [TypeError]: Cannot read properties of undefined (reading 'custom')
+    at ignore-listed frames
+ GET /admin/login 404 in 21ms (compile: -5518µs, proxy.ts: 16ms, render: 10ms)
+✓ Compiled in 83ms
+[?25h
+npm notice
+npm notice New minor version of npm available! 11.1.0 -> 11.8.0
+npm notice Changelog: https://github.com/npm/cli/releases/tag/v11.8.0
+npm notice To update run: npm install -g npm@11.8.0
+npm notice
